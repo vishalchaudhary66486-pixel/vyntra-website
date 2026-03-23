@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{font-family:Arial;background:#f1f3f6;padding:20px}
+
+.cart-item{
+  background:#fff;
+  padding:15px;
+  margin-bottom:10px;
+  border-radius:8px;
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.cart-item img{
+  width:80px;
+  height:80px;
+  object-fit:cover;
+}
+
+.qty{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+button{
+  padding:5px 10px;
+  cursor:pointer;
+}
+
+.remove{
+  background:red;
+  color:#fff;
+  border:none;
+}
+
+.total{
+  font-size:20px;
+  margin-top:20px;
+}
+
+.orderBtn{
+  width:100%;
+  padding:12px;
+  background:green;
+  color:#fff;
+  border:none;
+  font-size:16px;
+  margin-top:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>Your Cart</h2>
+
+<div id="cartItems"></div>
+
+<h3 class="total">Total: ₹<span id="total">0</span></h3>
+
+<button class="orderBtn" onclick="orderWhatsApp()">Order on WhatsApp</button>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let container = document.getElementById("cartItems");
+
+function displayCart(){
+  container.innerHTML = "";
+  let total = 0;
+
+  cart.forEach((item, index) => {
+
+    if(!item.qty) item.qty = 1;
+
+    total += item.price * item.qty;
+
+    let div = document.createElement("div");
+    div.className = "cart-item";
+
+    div.innerHTML = `
+     <img src="${item.images?.[0] || item.image || ''}">
+      <div>
+        <h3>${item.name}</h3>
+        <p>₹${item.price}</p>
+
+        <div class="qty">
+          <button onclick="changeQty(${index}, -1)">-</button>
+          <span>${item.qty}</span>
+          <button onclick="changeQty(${index}, 1)">+</button>
+        </div>
+
+        <button class="remove" onclick="removeItem(${index})">Remove</button>
+      </div>
+    `;
+
+    container.appendChild(div);
+  });
+
+  document.getElementById("total").innerText = total;
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function changeQty(index, change){
+  cart[index].qty += change;
+
+  if(cart[index].qty <= 0){
+    cart.splice(index,1);
+  }
+
+  displayCart();
+}
+
+function removeItem(index){
+  cart.splice(index,1);
+  displayCart();
+}
+
+function orderWhatsApp(){
+
+  let message = "🛍️ *New Order - Vaidikvastram* \n\n";
+
+  cart.forEach(item=>{
+    message += `📦 ${item.name}\nQty: ${item.qty}\nPrice: ₹${item.price}\n\n`;
+  });
+
+  message += "----------------------\n";
+  message += "💰 *Total: ₹" + document.getElementById("total").innerText + "*\n\n";
+  message += "📍 Please share your address.";
+
+  let phone = "919721187379"; // 👈 अपना नंबर डालें
+
+  let url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+  window.open(url, "_blank");
+}
+
+</script>
+
+</body>
+</html>

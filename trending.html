@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Trending Products</title>
+</head>
+<body>
+
+<h2>Trending Products</h2>
+
+<div id="product-list"></div>
+
+<script>
+let products = [
+  {name:"Shirt", price:500},
+  {name:"Shoes", price:1200},
+  {name:"Watch", price:800}
+];
+
+let html = "";
+
+products.forEach(p=>{
+  html += `
+    <div>
+      <h3>${p.name}</h3>
+      <p>₹${p.price}</p>
+      <button onclick="addToCart('${p.name}')">Add to Cart</button>
+    </div>
+  `;
+});
+
+document.getElementById("product-list").innerHTML = html;
+
+function addToCart(name){
+  alert(name + " added!");
+}
+</script>
+
+</body>
+</html>

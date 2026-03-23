@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>MyShop</title>
+<meta charset="UTF-8">  <!-- ⭐ ADD THIS -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
+<style>
+ *{
+  box-sizing: border-box;
+}
+
+img{
+  max-width:100%;
+  height:auto;
+}
+
+body{
+  margin:0;
+  padding:0;
+  overflow-x:hidden;
+  background:#fafafa;
+}
+
+
+/* ===== HEADER ===== */
+.header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:10px 20px;
+ background:#0d0d0d;
+ color:white;
+ position:sticky;
+ top:0;
+ z-index:10000;
+}
+
+/* SEARCH */
+.search-box{
+ flex:1;
+ display:flex;
+ justify-content:center;
+}
+
+.search-box input{
+ width:60%;
+ padding:8px 15px;
+ border-radius:20px;
+ border:none;
+ outline:none;
+}
+
+/* NAV */
+
+.nav{
+ display:flex;
+ gap:20px;
+}
+
+.nav a{
+ color:white;
+ text-decoration:none;
+ font-size:14px;
+}
+
+/* RIGHT */
+.right{
+ display:flex;
+ align-items:center;
+ gap:15px;
+}
+
+.cart{
+ cursor:pointer;
+}
+
+/* LOGIN BUTTON */
+.login-btn{
+ background:#ff4d4d;
+ color:white;
+ border:none;
+ padding:6px 12px;
+ border-radius:5px;
+ cursor:pointer;
+}
+
+/* MOBILE */
+.menu-btn{
+ display:none;
+ font-size:20px;
+ cursor:pointer;
+}
+
+@media(max-width:768px){
+
+ .search-box{
+  display:none;
+ }
+
+ .nav{
+  position:absolute;
+  top:60px;
+  left:auto;
+  right:10px;
+  flex-direction:column;
+  background:#111;
+  width:50%;      
+  max-width:300px; 
+  padding:20px;
+  display:none;
+   z-index:9999;
+  border-radius:10px;
+ }
+
+ .nav.active{
+   display:flex;
+ }
+
+ .menu-btn{
+  display:block;
+ }
+
+}
+
+.slider{
+position:relative;
+height:60vh;
+overflow:hidden;
+z-index:0;
+}
+
+.slider-btn{
+    padding:6px 14px;
+    font-size:14px;
+    background:#ff4d4d;
+    color:white;
+    text-decoration:none;
+    border-radius:20px;
+    display:inline-block;
+    transition:0.3s;
+}
+
+.slider-btn:hover{
+    background:#e60000;
+    transform:scale(1.05);
+}
+
+/* IMPORTANT */
+.categories,
+.grid,
+footer{
+position:relative;
+z-index:0;
+ background:#fafafa;
+ text-align:center;
+  padding:15px;
+  font-size:14px;
+}
+
+.slide{
+position:absolute;
+width:100%;
+height:100%;
+background-size:cover;
+background-position:center;
+opacity:0;
+transform:scale(1.1);
+z-index:0;
+transition: opacity 1s ease-in-out, transform 1.5s ease-in-out;
+transform: scale(1.1);
+will-change: opacity, transform;
+}
+
+.slide.active{
+opacity:1;
+transform:scale(1);
+}
+
+@keyframes fadeIn{
+from{opacity:0; transform:translateY(20px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+
+/* OVERLAY */
+.overlay{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:white;
+background:linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.6));
+text-align:center;
+}
+
+.overlay h2{
+font-size:20px;
+margin-bottom:10px;
+}
+
+.overlay p{
+font-size:18px;
+margin-bottom:15px;
+}
+
+.overlay button{
+    padding:6px 14px;
+    font-size:14px;
+    border:none;
+    background:#ff4d4d;
+    color:white;
+    cursor:pointer;
+    border-radius:20px;
+    transition:0.3s;
+
+    width:auto;              /* ⭐ ye sabse important */
+    display:inline-block;    /* ⭐ button ko normal size me rakhega */
+}
+
+.overlay button:hover{
+background:#e60000;
+transform:scale(1.05);
+}
+
+@media(max-width:768px){
+.overlay button{
+padding:5px 12px;
+font-size:12px;
+}
+}
+
+
+
+/* ===== CATEGORY SECTION ===== */
+
+.categories{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap:15px;
+}
+
+/* ===== CATEGORY BOX (FIXED) ===== */
+
+.cat{
+ width:100px;
+ height:100px;
+ background:white;
+ border-radius:15px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ cursor:pointer;
+ transition:0.3s;
+ box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-decoration:none;
+ color:inherit;
+}
+
+/* ICON */
+.cat img{
+ width:35px;
+ height:35px;
+ margin-bottom:8px;
+ transition:0.3s;
+}
+
+/* TEXT */
+.cat p{
+ font-size:14px;
+ font-weight:600;
+ margin:0;
+}
+
+/* HOVER EFFECT */
+.cat:hover{
+ transform:translateY(-5px) scale(1.05);
+ box-shadow:0 10px 25px rgba(0,0,0,0.2);
+ background:linear-gradient(135deg, #ff6a00, #ffb347);
+ color:white;
+}
+
+.cat:hover img{
+ transform:scale(1.2);
+}
+
+/* MOBILE */
+@media(max-width:768px){
+ .cat{
+  width:80px;
+  height:80px;
+ }
+
+ .cat img{
+  width:25px;
+  height:25px;
+ }
+}
+
+/* COLORS */
+.pink{background:#f7a1a1;}
+.yellow{background:#e6b85c;}
+.gray{background:#d8cfcf; color:black;}
+.brown{background:#a38b7b;}
+
+/* CATEGORY TITLE */
+.cat-title{
+text-align:center;
+margin-top:10px;
+}
+
+/* ===== TOP CATEGORY FULL FIX ===== */
+
+.top-categories{
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:8px;
+  padding:10px;
+}
+
+
+/* MAIN CARD */
+.top-cat{
+ flex:0 0 auto;   /* IMPORTANT FIX */
+ width:100px;
+ height:130px;
+ border-radius:20px;
+ color:white;
+ text-align:center;
+ font-weight:bold;
+
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
+
+ position:relative;
+ overflow:hidden;
+ cursor:pointer;
+
+ background-size:cover;
+ background-position:center;
+
+ transition:0.4s ease;
+ box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+/* OVERLAY */
+.top-cat::before{
+ content:"";
+ position:absolute;
+ top:0;
+ left:0;
+ width:100%;
+ height:100%;
+ background:linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2));
+ border-radius:20px;
+}
+
+/* TEXT */
+.top-cat p{
+ position:relative;
+ z-index:2;
+ font-size:16px;
+}
+
+/* HOVER */
+.top-cat:hover{
+ transform:translateY(-8px) scale(1.05);
+ box-shadow:0 15px 30px rgba(0,0,0,0.3);
+}
+
+/* ===== BRAND SLIDER ===== */
+.brand-slider{
+  width:100%;
+  overflow:hidden;
+  background:#f1f1f1;
+  padding:10px 0;
+}
+
+  
+.brand-track{
+  display:flex;
+  width:calc(200%);   /* ⭐ important */
+  animation:scrollBrands 09s linear infinite;
+}
+
+.brand-box{
+  min-width:140px;
+  height:70px;
+  background:white;
+  margin:0 10px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px;
+}
+
+.brand-box img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+}
+
+/* ANIMATION */
+@keyframes scrollBrands{
+  0%{ transform:translateX(0); }
+  100%{ transform:translateX(-50%); }
+}
+
+@media (hover: hover){
+  .brand-slider:hover .brand-track{
+    animation-play-state: paused;
+  } 
+}
+.brand-box{
+  transition: transform 0.3s;
+}
+
+.brand-box:hover{
+  transform: scale(1.1);
+}
+
+
+.offer-banner{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:15px;
+  border-radius:10px;
+  margin:20px;
+  color:white;
+
+  background: url("https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?q=80&w=1200") no-repeat center;
+  background-size: cover;
+}
+
+
+.offer-left{
+  width:100%;
+  text-align:center;
+}
+
+.offer-left h2{
+  font-size:22px;
+}
+
+.offer-left span{
+  font-size:28px;
+  font-weight:bold;
+}
+
+.btn{
+  display:inline-block;
+  margin-top:10px;
+  padding:10px 20px;
+  background:white;
+  color:black;
+  text-decoration:none;
+  border-radius:5px;
+}
+
+.offer-right{
+  display:flex;
+  gap:15px;
+}
+
+.card{
+  background:white;
+  padding:10px;
+  border-radius:15px;
+  text-align:center;
+  width:120px;
+  text-decoration:none;
+  color:black;
+  transition:0.3s;
+}
+
+.card img{
+  width:100%;
+  border-radius:10px;
+}
+
+.card:hover{
+  transform:scale(1.05);
+}
+
+/* FURNITURE DEALS */
+.furniture-deals{
+  background:#ffe066;
+  margin:20px;
+  padding:15px;
+  border-radius:15px;
+}
+
+.deal-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.deal-container{
+  display:flex;
+  gap:15px;
+  overflow-x:auto;
+  padding-bottom:10px;
+}
+
+.deal-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-width:120px;
+}
+
+.deal-card img{
+  width:120px;
+  height:120px;
+  object-fit:contain;   /* ⭐ important */
+  display:block;
+  margin:0 auto;        /* ⭐ center */
+}
+
+.deal-card p{
+  font-size:14px;
+  font-weight:bold;
+}
+
+.deal-card span{
+  font-size:12px;
+  font-weight:bold;
+}
+
+.buy-btn{
+  display:block;
+  margin-top:8px;
+  padding:5px;
+  background:#ff4d4d;
+  color:white;
+  text-decoration:none;
+  border-radius:5px;
+}
+
+</style>
+</head>
+<body>
+
+<header class="header">
+<div class="logo">
+  <span>Vyntra Fashion Collection</span>
+</div>
+  <!-- Search Bar -->
+  <div class="search-box">
+    <input type="text" placeholder="Search products...">
+  </div>
+
+  <!-- Menu -->
+  <nav class="nav">
+  <a href="pages/index.html">Home</a>
+  <a href="pages/products.html">Shop</a>
+  <a href="pages/services.html">Services</a>
+  <a href="pages/about.html">About</a>
+  <a href="pages/contact.html">Contact</a>
+</nav>
+
+  <!-- Right Side -->
+  <div class="right">
+    <div class="cart" onclick="window.location.href='pages/cart.html'">
+  Cart 🛒 <span id="cart-count">0</span>
+</div>
+    <button class="login-btn" onclick="window.location.href='pages/login.html'">
+  Login
+</button>
+    <div class="menu-btn" id="menu-btn">☰</div>
+  </div>
+
+</header>
+
+<!-- SLIDER -->
+
+
+<div class="slider">
+
+  <div class="slide active" style="background-image:url('https://picsum.photos/id/1015/1200/600')">
+    <div class="overlay">
+      <h2>Big Sale 🔥</h2>
+      <p>Up to 50% OFF</p>
+     <button onclick="window.location.href='pages/products.html'">
+  Shop Now
+</button>
+    </div>
+  </div>
+
+  <div class="slide" style="background-image:url('https://picsum.photos/id/1016/1200/600')">
+    <div class="overlay">
+      <h2>New Collection 👗</h2>
+      <p>Trending Fashion</p>
+      <button>Explore</button>
+    </div>
+  </div>
+
+  <div class="slide" style="background-image:url('https://picsum.photos/id/1018/1200/600')">
+    <div class="overlay">
+      <h2>Men's Wear 👔</h2>
+      <p>Latest Style</p>
+      <button>Shop</button>
+    </div>
+  </div>
+
+  <div class="slide" style="background-image:url('https://picsum.photos/id/1020/1200/600')">
+    <div class="overlay">
+      <h2>Kids Zone 🧸</h2>
+      <p>Best for Kids</p>
+      <button>Buy Now</button>
+    </div>
+  </div>
+  <div class="slide" style="background-image:url('https://picsum.photos/id/1024/1200/600')">
+    <div class="overlay">
+      <h2>Beauty Deals 💄</h2>
+      <p>Special Offers</p>
+      <button>Check</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- TOP CATEGORY CARDS -->
+<div class="top-categories">
+
+<div class="top-cat pink" style="background-image:url('https://picsum.photos/200/200?fashion'); background-size:cover;">
+    <p>Women Gallery</p>
+  </div>
+
+ <div class="top-cat yellow" style="background-image:url('https://picsum.photos/200/200?kid'); background-size:cover;">
+    <p>Children Fashion</p>
+  </div>
+
+ <div class="top-cat gray" style="background-image:url('https://picsum.photos/200/200?man'); background-size:cover;">
+    <p>Men's Fashion</p>
+  </div>
+
+  <div class="top-cat brown" style="background-image:url('https://picsum.photos/200/200?shopping'); background-size:cover;">
+    <p>Women's Fashion</p>
+  </div>
+
+</div>
+
+
+<div class="brand-slider">
+  <div class="brand-track">
+
+    <div class="brand-box"><img src="images/mamaearth.png"></div>
+    <div class="brand-box"><img src="images/wildstone.png"></div>
+    <div class="brand-box"><img src="images/plum.png"></div>
+    <div class="brand-box"><img src="images/nivea.png"></div>
+    <div class="brand-box"><img src="images/himalaya.png"></div>
+    <div class="brand-box"><img src="images/mi.png"></div>
+    <div class="brand-box"><img src="images/lakme.png"></div>
+    <div class="brand-box"><img src="images/dove.png"></div>
+    <div class="brand-box"><img src="images/ponds.png"></div>
+    <div class="brand-box"><img src="images/garnier.png"></div>
+
+    <!-- DUPLICATE FOR LOOP -->
+    <div class="brand-box"><img src="images/mamaearth.png"></div>
+    <div class="brand-box"><img src="images/wildstone.png"></div>
+    <div class="brand-box"><img src="images/plum.png"></div>
+    <div class="brand-box"><img src="images/nivea.png"></div>
+    <div class="brand-box"><img src="images/himalaya.png"></div>
+
+  </div>
+</div>
+
+
+<!-- CATEGORY ICONS -->
+<h2 class="cat-title">Category</h2>
+<div class="categories">
+
+  <a href="#" class="cat" onclick="showAllProducts()">
+    <img src="https://cdn-icons-png.flaticon.com/512/1077/1077012.png">
+    <p>All</p>
+  </a>
+
+  <a href="pages/dresses.html" class="cat">
+    <img src="https://cdn-icons-png.flaticon.com/512/892/892458.png">
+    <p>Dresses</p>
+  </a>
+
+  <a href="pages/tshirts.html" class="cat">
+    <img src="https://cdn-icons-png.flaticon.com/512/892/892460.png">
+    <p>T-shirts</p>
+  </a>
+
+  <a href="pages/denim.html" class="cat">
+    <img src="https://cdn-icons-png.flaticon.com/512/892/892461.png">
+    <p>Denim</p>
+  </a>
+
+  <a href="pages/jackets.html" class="cat">
+    <img src="https://cdn-icons-png.flaticon.com/512/892/892462.png">
+    <p>Jackets</p>
+  </a>
+
+  <a href="pages/coats.html" class="cat">
+    <img src="https://cdn-icons-png.flaticon.com/512/892/892463.png">
+    <p>Coats</p>
+  </a>
+
+  <a href="pages/shoes.html" class="cat">
+    <img src="https://cdn-icons-png.flaticon.com/512/892/892464.png">
+    <p>Shoes</p>
+  </a>
+
+</div> 
+<div class="grid" id="products"></div>
+  
+  <!-- BEST DEALS SECTION -->
+<div class="furniture-deals">
+
+  <div class="deal-header">
+    <h2>Best Deals on Furniture</h2>
+  </div>
+
+  <div class="deal-container">
+
+    <!-- ITEM 1 -->
+    <div class="deal-card">
+      <img src="images/trolley.jpg">
+      <p>Kitchen Trolleys</p>
+      <span>Min. 50% Off</span>
+      <a href="product1.html" class="buy-btn">Buy Now</a>
+    </div>
+
+    <!-- ITEM 2 -->
+    <div class="deal-card">
+      <img src="images/shoe-rack.jpg">
+      <p>Shoe Rack</p>
+      <span>Min. 50% Off</span>
+     <a href="shoe.html" class="buy-btn">Buy Now</a>
+    </div>
+
+    <!-- ITEM 3 -->
+    <div class="deal-card">
+      <img src="images/temple.jpg">
+      <p>Home Temple</p>
+      <span>Min. 50% Off</span>
+      <a href="product3.html" class="buy-btn">Buy Now</a>
+    </div>
+
+    <!-- ITEM 4 -->
+    <div class="deal-card">
+      <img src="images/wardrobe.jpg">
+      <p>Collapsible Wardrobes</p>
+      <span>Min. 50% Off</span>
+      <a href="product4.html" class="buy-btn">Buy Now</a>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="offer-banner">
+
+  <!-- LEFT SIDE -->
+  <div class="offer-left">
+    <h2>Up to <span>35% OFF</span></h2>
+    <p>on first order</p>
+    <a href="pages/login.html" class="btn">Login Now</a>
+  </div>
+  </div>
+
+<footer>
+<p>© 2026 MyShop E‑commerce Demo</p>
+<p>Follow us | Facebook | Instagram | Twitter</p>
+
+</footer>
+<script>
+const menuBtn = document.getElementById("menu-btn");
+const nav = document.querySelector(".nav");
+
+// toggle menu
+menuBtn.onclick = function(e){
+  e.stopPropagation();
+  nav.classList.toggle("active");
+};
+
+// outside click close
+document.addEventListener("click", function(e){
+  if(!nav.contains(e.target) && !menuBtn.contains(e.target)){
+    nav.classList.remove("active");
+  }
+});
+</script>
+</body>
+</html>

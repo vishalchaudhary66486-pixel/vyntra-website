@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Admin Panel</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f3f6}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;
+  height:100vh;
+  background:#172337;
+  color:#fff;
+  position:fixed;
+  top:0;
+  left:0;
+  padding:20px;
+}
+
+.sidebar h2{margin-bottom:20px}
+.sidebar a{display:block;color:#fff;text-decoration:none;margin:10px 0}
+
+/* MAIN */
+.main{
+  margin-left:240px;
+  padding:20px;
+}
+
+.header{
+  background:#2874f0;
+  color:#fff;
+  padding:12px;
+  border-radius:6px;
+  font-size:20px;
+}
+
+.card{
+  background:#fff;
+  padding:15px;
+  border-radius:8px;
+  margin-top:20px;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  border-radius:4px;
+  border:1px solid #ccc;
+}
+
+button{
+  background:#2874f0;
+  color:#fff;
+  border:none;
+  padding:10px;
+  width:100%;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+/* TABLE */
+.table-container{
+  width:100%;
+  overflow-x:auto;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:600px;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #ddd;
+  text-align:center;
+  vertical-align:middle;
+}
+
+.action-btns{
+  display:flex;
+  gap:5px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+.action-btns button{
+  width:auto;
+  padding:6px 10px;
+  font-size:12px;
+}
+
+img{
+  width:50px;
+  height:50px;
+  object-fit:cover;
+}
+
+.delete{background:red}
+.edit{background:green}
+
+/* MOBILE */
+@media (max-width: 768px){
+  .sidebar{
+    position:relative;
+    width:100%;
+    height:auto;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+  }
+
+  .sidebar h2{
+    display:none;
+  }
+
+  .sidebar a{
+    margin:0 10px;
+    font-size:14px;
+  }
+
+  .main{
+    margin-left:0;
+    padding:10px;
+  }
+
+  .header{
+    font-size:18px;
+    text-align:center;
+  }
+
+  .card{
+    padding:10px;
+  }
+}
+
+@media (max-width: 480px){
+  .header{font-size:16px}
+  th,td{font-size:12px;padding:6px}
+  img{width:40px;height:40px}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>Admin</h2>
+  <a href="#">Dashboard</a>
+  <a href="#">Products</a>
+</div>
+
+<div class="main">
+<div class="header">Admin Dashboard</div>
+
+<!-- Stats -->
+<div class="card">
+  <h3>Dashboard Stats</h3>
+  <p>Total Products: <span id="totalProducts"></span></p>
+</div>
+
+<h3>Add / Edit Product</h3>
+
+<input type="text" id="name" placeholder="Product Name">
+<input type="number" id="price" placeholder="Selling Price">
+<input type="number" id="mrp" placeholder="MRP Price">
+
+<input type="text" id="brand" placeholder="Brand Name">
+
+<select id="category">
+  <option value="">Select Category</option>
+  <option value="Men">Men</option>
+  <option value="Women">Women</option>
+  <option value="Kids">Kids</option>
+</select>
+
+<textarea id="description" placeholder="Product Description"></textarea>
+
+<!-- Sizes -->
+<div>
+  <label>Select Sizes:</label><br>
+
+  <label><input type="checkbox" value="XS" class="size"> XS</label>
+  <label><input type="checkbox" value="S" class="size"> S</label>
+  <label><input type="checkbox" value="M" class="size"> M</label>
+  <label><input type="checkbox" value="L" class="size"> L</label>
+  <label><input type="checkbox" value="XL" class="size"> XL</label>
+  <label><input type="checkbox" value="XXL" class="size"> XXL</label>
+</div>
+
+<p id="selectedSizes"></p>
+
+<input type="number" id="stock" placeholder="Stock Quantity">
+
+<!-- Color -->
+<label>Select Color:</label>
+<input type="color" id="color">
+<p id="colorText"></p>
+
+<!-- Image Upload (ONLY ONE) -->
+<input type="file" id="imageFile" multiple>
+
+<!-- Preview -->
+<div id="preview"></div>
+
+<!-- Status -->
+<select id="status">
+  <option value="In Stock">In Stock</option>
+  <option value="Out of Stock">Out of Stock</option>
+</select>
+
+<button onclick="saveProduct()">Save Product</button>
+
+<!-- Search -->
+<div class="card">
+  <input type="text" id="search" placeholder="Search product" onkeyup="searchProduct()">
+</div>
+
+<!-- Table -->
+<div class="card">
+  <h3>All Products</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="table"></tbody>
+  </table>
+</div>
+
+</div>
+
+<script>
+
+// Image Preview
+let selectedImages = [];
+
+document.getElementById("imageFile").addEventListener("change", function(){
+  let preview = document.getElementById("preview");
+  // ❌ remove this
+// preview.innerHTML = "";
+
+// ✅ use this
+if(editIndex === -1){
+  preview.innerHTML = "";
+}
+
+  Array.from(this.files).forEach((file,index)=>{
+    let reader = new FileReader();
+    reader.onload = function(e){
+
+      let div = document.createElement("div");
+      div.style.display = "inline-block";
+      div.style.position = "relative";
+      div.style.margin = "5px";
+
+      let img = document.createElement("img");
+      img.src = e.target.result;
+      img.style.width = "70px";
+
+      let btn = document.createElement("button");
+      btn.innerText = "X";
+      btn.style.position = "absolute";
+      btn.style.top = "0";
+      btn.style.right = "0";
+      btn.style.background = "red";
+      btn.style.color = "#fff";
+
+      btn.onclick = function(){
+        div.remove();
+        selectedImages = selectedImages.filter(img => img !== e.target.result);
+      }
+
+      div.appendChild(img);
+      div.appendChild(btn);
+      preview.appendChild(div);
+
+      if(!selectedImages.includes(e.target.result)){
+  selectedImages.push(e.target.result);
+}
+    }
+    reader.readAsDataURL(file);
+  });
+});
+
+let products = JSON.parse(localStorage.getItem("dresses")) || [];
+let editIndex = -1;
+
+function updateStats(){
+  document.getElementById("totalProducts").innerText = products.length;
+}
+
+function display(list = products){
+  let table = document.getElementById("table");
+  table.innerHTML = "";
+
+  list.forEach((p,i)=>{
+    table.innerHTML += `
+    <tr>
+      <td><img src="${p.images[0] || ''}"></td>
+      <td>${p.name}<br><small>${p.brand}</small></td>
+      <td>
+        ₹${p.price} <br>
+        <del>₹${p.mrp}</del><br>
+        <span style="color:green">${Math.round((1 - p.price/p.mrp)*100)}% OFF</span>
+      </td>
+      <td>${p.category}</td>
+      <td>
+        <button onclick="toggleStatus(${i})">${p.status}</button>
+      </td>
+      <td>
+        <div class="action-btns">
+          <button class="edit" onclick="editProduct(${i})">Edit</button>
+          <button class="delete" onclick="deleteProduct(${i})">Delete</button>
+        </div>
+      </td>
+    </tr>`;
+  });
+}
+
+function saveProduct(){
+
+  let name = document.getElementById("name").value;
+  let price = document.getElementById("price").value;
+  let mrp = document.getElementById("mrp").value;
+  let brand = document.getElementById("brand").value;
+  let category = document.getElementById("category").value;
+  let description = document.getElementById("description").value;
+
+  let sizes = Array.from(document.querySelectorAll(".size:checked"))
+    .map(el=>el.value);
+
+  let stock = document.getElementById("stock").value;
+  let color = document.getElementById("color").value;
+  let status = document.getElementById("status").value;
+
+  if(!name || !price || !category){
+    alert("Fill required fields");
+    return;
+  }
+
+  let images = selectedImages.length > 0 
+    ? selectedImages 
+    : (editIndex !== -1 ? products[editIndex].images : []);
+
+  let productData = {
+    name, price, mrp, brand, category, description,
+    images, sizes, stock, color, status
+  };
+
+  if(editIndex === -1){
+    products.push(productData);
+    alert("✅ Product Added Successfully");
+  } else {
+    products[editIndex] = productData;
+    editIndex = -1;
+    alert("✏️ Product Updated");
+  }
+
+  localStorage.setItem("dresses", JSON.stringify(products));
+  display(); updateStats();
+  document.getElementById("imageFile").value = "";
+selectedImages = [];
+document.getElementById("preview").innerHTML = "";
+}
+  
+function editProduct(i){
+  let p = products[i];
+
+  document.getElementById("name").value = p.name;
+  document.getElementById("price").value = p.price;
+  document.getElementById("mrp").value = p.mrp;
+  document.getElementById("brand").value = p.brand;
+  document.getElementById("category").value = p.category;
+  document.getElementById("description").value = p.description;
+  document.getElementById("stock").value = p.stock;
+  document.getElementById("status").value = p.status;
+  document.getElementById("color").value = p.color;
+
+  // Sizes
+  document.querySelectorAll(".size").forEach(cb=>{
+    cb.checked = p.sizes.includes(cb.value);
+  });
+
+  // Images
+  selectedImages = [...p.images];
+
+  let preview = document.getElementById("preview");
+  preview.innerHTML = "";
+
+  p.images.forEach(img=>{
+    let image = document.createElement("img");
+    image.src = img;
+    image.style.width = "60px";
+    preview.appendChild(image);
+  });
+
+  editIndex = i;
+}
+
+
+function deleteProduct(i){
+  products.splice(i,1);
+  localStorage.setItem("dresses", JSON.stringify(products));
+  display(); updateStats();
+}
+
+function toggleStatus(i){
+  products[i].status = products[i].status === "In Stock" 
+    ? "Out of Stock" 
+    : "In Stock";
+
+  localStorage.setItem("dresses", JSON.stringify(products));
+  display();
+}
+
+function searchProduct(){
+  let val = document.getElementById("search").value.toLowerCase();
+
+  let filtered = products.filter(p =>
+    p.name.toLowerCase().includes(val) ||
+    p.brand.toLowerCase().includes(val) ||
+    p.category.toLowerCase().includes(val)
+  );
+
+  display(filtered);
+}
+
+// Sort
+function sortProducts(type){
+  if(type === "low"){
+    products.sort((a,b)=>a.price - b.price);
+  } else {
+    products.sort((a,b)=>b.price - a.price);
+  }
+  display();
+}
+
+// Login
+if(!localStorage.getItem("adminLogin")){
+  let pass = prompt("Enter Admin Password: admin123");
+  if(pass === "admin123"){
+    localStorage.setItem("adminLogin", true);
+  } else {
+    document.body.innerHTML = "Access Denied";
+  }
+}
+
+updateStats();
+display();
+
+function viewProduct(index){
+  let p = products[index];
+
+  alert(
+    "Name: " + p.name +
+    "\nPrice: ₹" + p.price +
+    "\nMRP: ₹" + p.mrp +
+    "\nSizes: " + p.sizes.join(", ") +
+    "\nColor: " + p.color +
+    "\nStock: " + p.stock +
+    "\nDescription: " + p.description
+  );
+}
+
+// Show selected sizes
+document.querySelectorAll(".size").forEach(cb=>{
+  cb.addEventListener("change", ()=>{
+    let selected = Array.from(document.querySelectorAll(".size:checked"))
+      .map(el=>el.value);
+
+    document.getElementById("selectedSizes").innerText =
+      "Selected: " + selected.join(", ");
+  });
+});
+
+document.getElementById("color").addEventListener("input", function(){
+  document.getElementById("colorText").innerText =
+    "Selected Color: " + this.value;
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Product Details</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{margin:0;font-family:Arial;background:#f1f3f6}
+
+.container{
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  padding:20px;
+}
+
+.images{
+  flex:1;
+}
+
+.images img{
+  width:100%;
+  max-height:400px;
+  object-fit:cover;
+  border-radius:8px;
+}
+
+.gallery{
+  display:flex;
+  gap:10px;
+  margin-top:10px;
+}
+
+.gallery img{
+  width:60px;
+  cursor:pointer;
+  border-radius:5px;
+}
+
+.details{
+  flex:1;
+  background:#fff;
+  padding:20px;
+  border-radius:8px;
+}
+
+.buyBtn{
+  width:100%;
+  padding:12px;
+  background:#ff3f6c;
+  color:#fff;
+  border:none;
+  border-radius:5px;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:15px;
+}
+.buyBtn:hover{
+  background:#e7335b;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Images -->
+  <div class="images">
+    <img id="mainImage">
+    <div id="gallery" class="gallery"></div>
+  </div>
+
+  <!-- Details -->
+  <div class="details">
+    <h2 id="name"></h2>
+    <h3 id="price"></h3>
+    <p id="desc"></p>
+
+    <p><b>Brand:</b> <span id="brand"></span></p>
+    <p><b>Category:</b> <span id="category"></span></p>
+    <p><b>Sizes:</b> <span id="sizes"></span></p>
+    <p><b>Stock:</b> <span id="stock"></span></p>
+    <button onclick="addToCart()" class="buyBtn">Buy Now</button>
+  </div>  
+</div>
+<script>
+
+// localStorage se data lo
+let products = JSON.parse(localStorage.getItem("dresses")) || [];
+let index = localStorage.getItem("selectedProduct");
+
+// product find karo
+let p = products[index];
+
+// safety check
+if(!p){
+  alert("Product not found");
+}
+
+// data show karo
+document.getElementById("name").innerText = p.name || "";
+document.getElementById("price").innerText = "₹" + (p.price || "");
+document.getElementById("desc").innerText = p.description || "";
+document.getElementById("brand").innerText = p.brand || "";
+document.getElementById("category").innerText = p.category || "";
+document.getElementById("sizes").innerText = p.sizes ? p.sizes.join(", ") : "";
+document.getElementById("stock").innerText = p.stock || "";
+
+// main image
+document.getElementById("mainImage").src = p.images?.[0] || "";
+
+// gallery images
+let gallery = document.getElementById("gallery");
+gallery.innerHTML = "";
+
+if(p.images){
+  p.images.forEach(img=>{
+    let image = document.createElement("img");
+    image.src = img;
+
+    image.onclick = function(){
+      document.getElementById("mainImage").src = img;
+    }
+
+    gallery.appendChild(image);
+  });
+}
+
+function addToCart(){
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  let existing = cart.find(item => item.name === p.name);
+
+  if(existing){
+    existing.qty += 1;
+  } else {
+    let product = {
+      name: p.name,
+      price: p.price,
+      images: p.images,
+      qty: 1
+    };
+    cart.push(product);
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  alert("Product added to cart");
+}
+
+</script>
+
+</body>
+</html>
